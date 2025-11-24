@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakUp - Where Kenyan Gen Z Speaks Freely</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Landing page specific styles */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .floating-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108, 99, 255, 0.3), transparent);
+      animation: float 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .circle-1 {
+      width: 300px;
+      height: 300px;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .circle-2 {
+      width: 200px;
+      height: 200px;
+      bottom: 20%;
+      right: 15%;
+      animation-delay: 2s;
+    }
+
+    .circle-3 {
+      width: 150px;
+      height: 150px;
+      top: 60%;
+      left: 70%;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-30px); }
+    }
+
+    .hero-content {
+      max-width: 900px;
+      z-index: 1;
+    }
+
+    .hero-title {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.5rem;
+      color: var(--gray-300);
+      margin-bottom: 2rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-purple);
+    }
+
+    .stat-label {
+      color: var(--gray-400);
+      font-size: 1rem;
+    }
+
+    .features-section {
+      padding: 6rem 2rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+
+    .feature-card {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--gradient-purple);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2.5rem;
+    }
+
+    .trending-section {
+      padding: 6rem 2rem;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .trending-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .trending-card {
+      padding: 2rem;
+    }
+
+    .trending-badge {
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section {
+      padding: 6rem 2rem;
+      background: var(--gradient-purple);
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.25rem;
+      }
+
+      .hero-stats {
+        gap: 2rem;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <!-- Floating animated background circles -->
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+
+    <div class="hero-content">
+      <h1 class="hero-title gradient-text">Where Kenyan Gen Z Speaks Freely</h1>
+      <p class="hero-subtitle">
+        Join the most vibrant community of young Kenyans. Share your thoughts, vote on polls, and be part of the conversation that matters.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="pages/signup.html" class="btn btn-primary">Join Now</a>
+        <a href="pages/login.html" class="btn btn-secondary">Existing User</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-number">50K+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">10K+</div>
+          <div class="stat-label">Daily Posts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Moderation</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="container">
+      <h2 class="gradient-text text-center">Why Join SpeakUp?</h2>
+      <p class="text-center" style="color: var(--gray-400); margin-top: 1rem; font-size: 1.25rem;">
+        Everything you need to connect with your generation
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card glass-card">
+          <div class="feature-icon"><­</div>
+          <h3>Complete Anonymity</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Speak your mind freely without judgment. Your identity stays private.
+          </p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div class="feature-icon">=Ê</div>
+          <h3>Live Polls</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Create and vote on polls that matter. See real-time results instantly.
+          </p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div class="feature-icon">=</div>
+          <h3>Meme Zone</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Share and enjoy the best memes from across Kenya. Laugh together.
+          </p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div class="feature-icon">=á</div>
+          <h3>Safe Community</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            24/7 moderation keeps our space respectful and welcoming for all.
+          </p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div class="feature-icon">=ñ</div>
+          <h3>Mobile First</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Designed for your phone. Access anywhere, anytime seamlessly.
+          </p>
+        </div>
+
+        <div class="feature-card glass-card">
+          <div class="feature-icon">=%</div>
+          <h3>Trending Topics</h3>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Stay updated with what's hot. Never miss important conversations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Section -->
+  <section class="trending-section">
+    <div class="container">
+      <h2 class="gradient-text text-center">Trending Now</h2>
+      <p class="text-center" style="color: var(--gray-400); margin-top: 1rem; font-size: 1.25rem;">
+        See what everyone is talking about
+      </p>
+
+      <div class="trending-cards">
+        <div class="trending-card glass-card">
+          <span class="badge badge-hot trending-badge">HOT</span>
+          <h4>University Funding Debate</h4>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Should the government increase student loans? 2.3K votes so far.
+          </p>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+            <span>=¬ 567 comments</span>
+            <span>=M 1.2K likes</span>
+          </div>
+        </div>
+
+        <div class="trending-card glass-card">
+          <span class="badge badge-new trending-badge">NEW</span>
+          <h4>Remote Work vs Office</h4>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            What's better for Gen Z careers? Join the heated discussion now.
+          </p>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+            <span>=¬ 432 comments</span>
+            <span>=M 890 likes</span>
+          </div>
+        </div>
+
+        <div class="trending-card glass-card">
+          <span class="badge badge-primary trending-badge">POPULAR</span>
+          <h4>Dating in 2024</h4>
+          <p style="color: var(--gray-400); margin-top: 0.5rem;">
+            Apps vs real life - which works better? Share your experiences.
+          </p>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+            <span>=¬ 789 comments</span>
+            <span>=M 2.1K likes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <h2 style="font-size: 3rem; margin-bottom: 1rem;">Ready to Join the Conversation?</h2>
+      <p style="font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9;">
+        Connect with thousands of young Kenyans. Your voice matters.
+      </p>
+      <a href="pages/signup.html" class="btn btn-secondary" style="padding: 1rem 3rem; font-size: 1.25rem;">
+        Create Free Account
+      </a>
+      <div style="margin-top: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; opacity: 0.8;">
+        <span style="font-size: 1.5rem;">=</span>
+        <span>100% Safe & Secure</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    // Redirect to home if already logged in
+    if (isAuthenticated()) {
+      window.location.href = 'pages/home.html';
+    }
+  </script>
+</body>
+</html>

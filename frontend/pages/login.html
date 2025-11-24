@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - SpeakUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .login-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      gap: 0;
+    }
+
+    .login-form-side {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 500px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .login-visual-side {
+      background: var(--gradient-purple);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2rem;
+    }
+
+    .feature-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .feature-badge {
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .feature-badge-icon {
+      font-size: 2.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .login-container {
+        grid-template-columns: 1fr;
+      }
+
+      .login-visual-side {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <!-- Form Side -->
+    <div class="login-form-side">
+      <div class="logo gradient-text">SpeakUp</div>
+
+      <h1>Welcome Back!</h1>
+      <p style="color: var(--gray-400); margin-bottom: 3rem;">
+        Login to continue the conversation
+      </p>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Email, Username, or Phone</label>
+          <input
+            type="text"
+            class="form-input"
+            name="identifier"
+            placeholder="Enter your email, username, or phone"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position: relative;">
+            <input
+              type="password"
+              class="form-input"
+              name="password"
+              placeholder="Enter your password"
+              required
+              id="loginPassword"
+            >
+            <button type="button" onclick="toggleLoginPassword()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 1.25rem;">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <input type="checkbox" name="rememberMe">
+            <span>Remember me</span>
+          </label>
+          <a href="#" style="color: var(--primary-purple); font-size: 0.875rem;">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+      </form>
+
+      <p class="text-center mt-3" style="color: var(--gray-400);">
+        Don't have an account? <a href="signup.html" style="color: var(--primary-purple); font-weight: 600;">Sign up</a>
+      </p>
+
+      <div style="margin-top: 2rem; text-align: center;">
+        <a href="../index.html" style="color: var(--gray-500); font-size: 0.875rem;">← Back to Home</a>
+      </div>
+    </div>
+
+    <!-- Visual Side -->
+    <div class="login-visual-side">
+      <div style="max-width: 500px;">
+        <div style="font-size: 5rem; margin-bottom: 2rem;">💬</div>
+        <h2>Your Community Awaits</h2>
+        <p style="opacity: 0.9; margin-top: 1rem; font-size: 1.125rem;">
+          Jump back into the conversations that matter
+        </p>
+
+        <div class="feature-badges">
+          <div class="feature-badge">
+            <span class="feature-badge-icon">🔒</span>
+            <div style="text-align: left;">
+              <strong>Secure</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                Your data is encrypted and protected
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-badge">
+            <span class="feature-badge-icon">⚡</span>
+            <div style="text-align: left;">
+              <strong>Instant Access</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                Get back to your feed instantly
+              </p>
+            </div>
+          </div>
+
+          <div class="feature-badge">
+            <span class="feature-badge-icon">📱</span>
+            <div style="text-align: left;">
+              <strong>Mobile Optimized</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                Access from any device, anywhere
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    function toggleLoginPassword() {
+      const input = document.getElementById('loginPassword');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(e.target);
+      const credentials = {
+        identifier: formData.get('identifier'),
+        password: formData.get('password')
+      };
+
+      loading.show();
+
+      try {
+        await authAPI.login(credentials);
+        toast.success('Login successful!');
+
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 1000);
+      } catch (error) {
+        toast.error(error.message || 'Invalid credentials');
+      } finally {
+        loading.hide();
+      }
+    });
+
+    // Redirect if already logged in
+    if (isAuthenticated()) {
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>

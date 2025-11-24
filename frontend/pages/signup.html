@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - SpeakUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .signup-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+      gap: 0;
+    }
+
+    .signup-form-side {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .signup-visual-side {
+      background: var(--gradient-purple);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2rem;
+    }
+
+    .progress-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .progress-step {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: var(--transition-base);
+    }
+
+    .progress-step.active {
+      background: var(--primary-purple);
+      border-color: var(--primary-purple);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .progress-step.completed {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    .progress-step.completed::after {
+      content: '✓';
+      font-size: 1.5rem;
+    }
+
+    .form-step {
+      display: none;
+    }
+
+    .form-step.active {
+      display: block;
+      animation: slideUp 0.4s ease;
+    }
+
+    .password-toggle {
+      position: relative;
+    }
+
+    .password-toggle input {
+      padding-right: 3rem;
+    }
+
+    .password-toggle .toggle-btn {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--gray-400);
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+
+    .password-strength {
+      height: 4px;
+      background: var(--gray-700);
+      border-radius: 2px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      transition: var(--transition-base);
+    }
+
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .interest-checkbox {
+      display: none;
+    }
+
+    .interest-label {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .interest-checkbox:checked + .interest-label {
+      background: rgba(108, 99, 255, 0.2);
+      border-color: var(--primary-purple);
+      box-shadow: 0 0 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .interest-label:hover {
+      border-color: var(--primary-purple);
+    }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .review-label {
+      color: var(--gray-400);
+      font-weight: 500;
+    }
+
+    .review-value {
+      color: white;
+      font-weight: 600;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .visual-content {
+      max-width: 500px;
+    }
+
+    .visual-icon {
+      font-size: 5rem;
+      margin-bottom: 2rem;
+    }
+
+    .visual-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 3rem;
+      text-align: left;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+    }
+
+    .benefit-icon {
+      font-size: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .signup-container {
+        grid-template-columns: 1fr;
+      }
+
+      .signup-visual-side {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .signup-form-side {
+        padding: 2rem 1.5rem;
+      }
+
+      .interests-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <!-- Form Side -->
+    <div class="signup-form-side">
+      <div class="logo gradient-text">SpeakUp</div>
+
+      <h1>Create Your Account</h1>
+      <p style="color: var(--gray-400); margin-bottom: 2rem;">
+        Join thousands of young Kenyans in the conversation
+      </p>
+
+      <!-- Progress Indicator -->
+      <div class="progress-indicator">
+        <div class="progress-step active" data-step="1">1</div>
+        <div class="progress-step" data-step="2">2</div>
+        <div class="progress-step" data-step="3">3</div>
+      </div>
+
+      <!-- Signup Form -->
+      <form id="signupForm">
+        <!-- Step 1: Basic Info -->
+        <div class="form-step active" data-step="1">
+          <h3 class="mb-3">Basic Information</h3>
+
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input
+              type="text"
+              class="form-input"
+              name="username"
+              placeholder="Choose a unique username"
+              required
+              data-min-length="3"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-input"
+              name="email"
+              placeholder="your.email@example.com"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input
+              type="tel"
+              class="form-input"
+              name="phone"
+              placeholder="+254 7XX XXX XXX"
+              required
+            >
+          </div>
+
+          <div class="form-group password-toggle">
+            <label class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-input"
+              name="password"
+              placeholder="Create a strong password"
+              required
+              data-min-length="6"
+              id="passwordInput"
+            >
+            <button type="button" class="toggle-btn" onclick="togglePassword()">👁️</button>
+            <div class="password-strength">
+              <div class="password-strength-bar" id="strengthBar"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" name="rememberMe">
+              <span>Remember me</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Interests -->
+        <div class="form-step" data-step="2">
+          <h3 class="mb-3">Tell Us About You</h3>
+
+          <div class="form-group">
+            <label class="form-label">Age Group</label>
+            <select class="form-select" name="ageGroup" required>
+              <option value="">Select your age group</option>
+              <option value="13-17">13-17</option>
+              <option value="18-24">18-24</option>
+              <option value="25+">25+</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Interests (Select at least 3)</label>
+            <p style="color: var(--gray-500); font-size: 0.875rem; margin-bottom: 0.5rem;">
+              This helps us personalize your feed
+            </p>
+            <div class="interests-grid">
+              <input type="checkbox" id="politics" name="interests" value="Politics" class="interest-checkbox">
+              <label for="politics" class="interest-label">🏛️ Politics</label>
+
+              <input type="checkbox" id="education" name="interests" value="Education" class="interest-checkbox">
+              <label for="education" class="interest-label">📚 Education</label>
+
+              <input type="checkbox" id="tech" name="interests" value="Tech" class="interest-checkbox">
+              <label for="tech" class="interest-label">💻 Tech</label>
+
+              <input type="checkbox" id="entertainment" name="interests" value="Entertainment" class="interest-checkbox">
+              <label for="entertainment" class="interest-label">🎬 Entertainment</label>
+
+              <input type="checkbox" id="sports" name="interests" value="Sports" class="interest-checkbox">
+              <label for="sports" class="interest-label">⚽ Sports</label>
+
+              <input type="checkbox" id="health" name="interests" value="Health" class="interest-checkbox">
+              <label for="health" class="interest-label">💪 Health</label>
+
+              <input type="checkbox" id="relationships" name="interests" value="Relationships" class="interest-checkbox">
+              <label for="relationships" class="interest-label">❤️ Relationships</label>
+
+              <input type="checkbox" id="career" name="interests" value="Career" class="interest-checkbox">
+              <label for="career" class="interest-label">💼 Career</label>
+            </div>
+            <span id="interestError" style="color: var(--secondary-pink); font-size: 0.875rem; display: none; margin-top: 0.5rem;">
+              Please select at least 3 interests
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 3: Review & Confirm -->
+        <div class="form-step" data-step="3">
+          <h3 class="mb-3">Review Your Information</h3>
+
+          <div id="reviewContent"></div>
+
+          <div class="form-group mt-3">
+            <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" name="terms" required>
+              <span style="font-size: 0.875rem;">
+                I agree to the <a href="#" style="color: var(--primary-purple);">Terms of Service</a>
+                and <a href="#" style="color: var(--primary-purple);">Privacy Policy</a>
+              </span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" name="newsletter">
+              <span style="font-size: 0.875rem;">Send me updates and news about SpeakUp</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="prevBtn" style="display: none;">Back</button>
+          <button type="button" class="btn btn-primary btn-full" id="nextBtn">Next</button>
+          <button type="submit" class="btn btn-primary btn-full" id="submitBtn" style="display: none;">Create My Account</button>
+        </div>
+      </form>
+
+      <p class="text-center mt-3" style="color: var(--gray-400);">
+        Already have an account? <a href="login.html" style="color: var(--primary-purple);">Login</a>
+      </p>
+    </div>
+
+    <!-- Visual Side -->
+    <div class="signup-visual-side">
+      <div class="visual-content">
+        <div class="visual-icon">💬</div>
+        <h2>Join the Movement</h2>
+        <p style="opacity: 0.9; margin-top: 1rem; font-size: 1.125rem;">
+          Be part of Kenya's most engaging Gen Z community
+        </p>
+
+        <div class="visual-benefits">
+          <div class="benefit-item">
+            <span class="benefit-icon">✓</span>
+            <div>
+              <strong>Speak Freely</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                Share your honest opinions anonymously
+              </p>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <span class="benefit-icon">✓</span>
+            <div>
+              <strong>Connect Instantly</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                Join discussions that matter to you
+              </p>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <span class="benefit-icon">✓</span>
+            <div>
+              <strong>Stay Safe</strong>
+              <p style="opacity: 0.8; margin-top: 0.25rem; font-size: 0.875rem;">
+                24/7 moderation keeps the community respectful
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    let currentStep = 1;
+    const totalSteps = 3;
+    const formData = {};
+
+    // Password strength indicator
+    document.getElementById('passwordInput').addEventListener('input', (e) => {
+      const password = e.target.value;
+      const strengthBar = document.getElementById('strengthBar');
+      let strength = 0;
+
+      if (password.length >= 6) strength += 25;
+      if (password.length >= 10) strength += 25;
+      if (/[A-Z]/.test(password)) strength += 25;
+      if (/[0-9]/.test(password)) strength += 25;
+
+      strengthBar.style.width = strength + '%';
+
+      if (strength < 50) {
+        strengthBar.style.background = 'var(--secondary-pink)';
+      } else if (strength < 75) {
+        strengthBar.style.background = 'orange';
+      } else {
+        strengthBar.style.background = 'var(--accent-teal)';
+      }
+    });
+
+    function togglePassword() {
+      const input = document.getElementById('passwordInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function updateProgressIndicator() {
+      document.querySelectorAll('.progress-step').forEach(step => {
+        const stepNum = parseInt(step.dataset.step);
+        step.classList.remove('active', 'completed');
+
+        if (stepNum === currentStep) {
+          step.classList.add('active');
+        } else if (stepNum < currentStep) {
+          step.classList.add('completed');
+          step.textContent = '';
+        } else {
+          step.textContent = stepNum;
+        }
+      });
+    }
+
+    function showStep(step) {
+      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active');
+
+      document.getElementById('prevBtn').style.display = step === 1 ? 'none' : 'block';
+      document.getElementById('nextBtn').style.display = step === totalSteps ? 'none' : 'block';
+      document.getElementById('submitBtn').style.display = step === totalSteps ? 'block' : 'none';
+
+      updateProgressIndicator();
+    }
+
+    function validateStep(step) {
+      const currentStepEl = document.querySelector(`.form-step[data-step="${step}"]`);
+      const inputs = currentStepEl.querySelectorAll('input[required], select[required]');
+      let isValid = true;
+
+      inputs.forEach(input => {
+        if (!input.value.trim()) {
+          isValid = false;
+          input.style.borderColor = 'var(--secondary-pink)';
+        } else {
+          input.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        }
+      });
+
+      if (step === 2) {
+        const selectedInterests = document.querySelectorAll('input[name="interests"]:checked');
+        const errorMsg = document.getElementById('interestError');
+
+        if (selectedInterests.length < 3) {
+          errorMsg.style.display = 'block';
+          isValid = false;
+        } else {
+          errorMsg.style.display = 'none';
+        }
+      }
+
+      return isValid;
+    }
+
+    function collectFormData() {
+      const form = document.getElementById('signupForm');
+      const data = new FormData(form);
+
+      formData.username = data.get('username');
+      formData.email = data.get('email');
+      formData.phone = data.get('phone');
+      formData.password = data.get('password');
+      formData.ageGroup = data.get('ageGroup');
+      formData.interests = Array.from(document.querySelectorAll('input[name="interests"]:checked'))
+        .map(cb => cb.value);
+      formData.terms = data.get('terms') === 'on';
+      formData.newsletter = data.get('newsletter') === 'on';
+    }
+
+    function displayReview() {
+      const reviewContent = document.getElementById('reviewContent');
+      reviewContent.innerHTML = `
+        <div class="review-item">
+          <span class="review-label">Username</span>
+          <span class="review-value">${formData.username}</span>
+        </div>
+        <div class="review-item">
+          <span class="review-label">Email</span>
+          <span class="review-value">${formData.email}</span>
+        </div>
+        <div class="review-item">
+          <span class="review-label">Phone</span>
+          <span class="review-value">${formData.phone}</span>
+        </div>
+        <div class="review-item">
+          <span class="review-label">Age Group</span>
+          <span class="review-value">${formData.ageGroup}</span>
+        </div>
+        <div class="review-item">
+          <span class="review-label">Interests</span>
+          <span class="review-value">${formData.interests.join(', ')}</span>
+        </div>
+      `;
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (validateStep(currentStep)) {
+        collectFormData();
+
+        if (currentStep === 2) {
+          displayReview();
+        }
+
+        currentStep++;
+        showStep(currentStep);
+        scrollTo(0, 0);
+      } else {
+        toast.error('Please fill in all required fields');
+      }
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      currentStep--;
+      showStep(currentStep);
+      scrollTo(0, 0);
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!validateStep(currentStep)) {
+        toast.error('Please fill in all required fields');
+        return;
+      }
+
+      collectFormData();
+
+      if (!formData.terms) {
+        toast.error('Please accept the Terms of Service');
+        return;
+      }
+
+      loading.show();
+
+      try {
+        await authAPI.signup(formData);
+        toast.success('Account created successfully!');
+
+        setTimeout(() => {
+          window.location.href = 'home.html';
+        }, 1000);
+      } catch (error) {
+        toast.error(error.message || 'Failed to create account');
+      } finally {
+        loading.hide();
+      }
+    });
+
+    // Redirect if already logged in
+    if (isAuthenticated()) {
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>
