@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zone - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div style="padding-bottom: 2rem;">
+    <div style="padding: 3rem 2rem; background: var(--gradient-purple); text-align: center;">
+      <a href="explore.html" style="position: absolute; top: 1rem; left: 1rem; color: white;">← Back</a>
+      <div style="font-size: 4rem; margin-bottom: 1rem;" id="zoneIcon">📦</div>
+      <h1 id="zoneName">Zone Name</h1>
+      <p id="zoneDescription" style="margin-top: 1rem; opacity: 0.9;"></p>
+      <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 2rem;">
+        <div>
+          <strong id="membersCount">0</strong>
+          <div style="font-size: 0.875rem; opacity: 0.8;">Members</div>
+        </div>
+        <div>
+          <strong id="postsCount">0</strong>
+          <div style="font-size: 0.875rem; opacity: 0.8;">Posts</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary" style="margin-top: 1.5rem;" id="joinBtn" onclick="toggleJoin()">Join Zone</button>
+    </div>
+
+    <div class="container" style="max-width: 900px; margin-top: 2rem;">
+      <h2 class="mb-3">Posts in this Zone</h2>
+      <div id="zonePosts"></div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const zoneId = urlParams.get('id');
+    let currentZone = null;
+
+    async function loadZone() {
+      try {
+        const data = await zonesAPI.getZone(zoneId);
+        currentZone = data.zone;
+
+        document.getElementById('zoneIcon').textContent = currentZone.icon || '📦';
+        document.getElementById('zoneName').textContent = currentZone.name;
+        document.getElementById('zoneDescription').textContent = currentZone.description;
+        document.getElementById('membersCount').textContent = formatNumber(currentZone.stats?.membersCount || 0);
+        document.getElementById('postsCount').textContent = formatNumber(currentZone.stats?.postsCount || 0);
+
+        loadZonePosts();
+      } catch (error) {
+        toast.error('Failed to load zone');
+      }
+    }
+
+    async function loadZonePosts() {
+      try {
+        const data = await zonesAPI.getZonePosts(zoneId);
+        const container = document.getElementById('zonePosts');
+
+        if (data.posts && data.posts.length > 0) {
+          container.innerHTML = data.posts.map(post => `
+            <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1rem;">
+              <h3>${post.title}</h3>
+              <p style="color: var(--gray-400); margin-top: 0.5rem;">${truncate(post.content, 200)}</p>
+              <div style="margin-top: 1rem; display: flex; gap: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+                <span>❤️ ${post.stats?.likesCount || 0}</span>
+                <span>💬 ${post.stats?.commentsCount || 0}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = `
+            <div class="glass-card text-center" style="padding: 3rem;">
+              <h3>No posts yet</h3>
+              <p style="color: var(--gray-400); margin-top: 1rem;">Be the first to post in this zone!</p>
+              <button class="btn btn-primary mt-3" onclick="window.location.href='create_poll.html'">Create Post</button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading posts:', error);
+      }
+    }
+
+    async function toggleJoin() {
+      try {
+        await zonesAPI.joinZone(zoneId);
+        toast.success('Joined zone!');
+        loadZone();
+      } catch (error) {
+        toast.error(error.message || 'Failed to join zone');
+      }
+    }
+
+    loadZone();
+  </script>
+</body>
+</html>

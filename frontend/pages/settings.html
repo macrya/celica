@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="container" style="max-width: 900px; padding: 2rem;">
+    <div style="margin-bottom: 2rem;">
+      <a href="profile.html" style="color: var(--gray-400);">← Back to Profile</a>
+    </div>
+
+    <h1 class="gradient-text mb-4">Settings</h1>
+
+    <!-- Account Settings -->
+    <div class="glass-card mb-4">
+      <h3 class="mb-3">👤 Account</h3>
+
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        <textarea class="form-textarea" id="bioInput" placeholder="Tell us about yourself..." maxlength="160"></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="updateProfile()">Update Profile</button>
+    </div>
+
+    <!-- Appearance Settings -->
+    <div class="glass-card mb-4">
+      <h3 class="mb-3">🎨 Appearance</h3>
+
+      <div class="form-group">
+        <label class="form-label">Theme</label>
+        <select class="form-select" id="themeSelect">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="auto">Auto</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Font Size</label>
+        <select class="form-select" id="fontSizeSelect">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" onclick="updateSettings()">Save Appearance</button>
+    </div>
+
+    <!-- Notifications Settings -->
+    <div class="glass-card mb-4">
+      <h3 class="mb-3">🔔 Notifications</h3>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span>Push Notifications</span>
+          <input type="checkbox" id="pushNotif" checked>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span>Email Notifications</span>
+          <input type="checkbox" id="emailNotif" checked>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span>Sound</span>
+          <input type="checkbox" id="soundNotif" checked>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" onclick="updateSettings()">Save Notifications</button>
+    </div>
+
+    <!-- Privacy Settings -->
+    <div class="glass-card mb-4">
+      <h3 class="mb-3">🔒 Privacy & Safety</h3>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span>Profile Visible</span>
+          <input type="checkbox" id="profileVisible" checked>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+          <span>Appear in Search</span>
+          <input type="checkbox" id="searchVisible" checked>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" onclick="updateSettings()">Save Privacy</button>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="glass-card" style="border: 2px solid var(--secondary-pink);">
+      <h3 class="mb-3" style="color: var(--secondary-pink);">⚠️ Danger Zone</h3>
+
+      <button class="btn" style="background: var(--secondary-pink); color: white;" onclick="deleteAccount()">
+        Delete Account
+      </button>
+      <p style="color: var(--gray-400); font-size: 0.875rem; margin-top: 0.5rem;">
+        This action cannot be undone. All your data will be permanently deleted.
+      </p>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    async function loadSettings() {
+      try {
+        const data = await authAPI.getCurrentUser();
+        const user = data.user;
+
+        document.getElementById('bioInput').value = user.bio || '';
+        document.getElementById('themeSelect').value = user.settings?.theme || 'dark';
+        document.getElementById('fontSizeSelect').value = user.settings?.fontSize || 'medium';
+        document.getElementById('pushNotif').checked = user.settings?.notifications?.push !== false;
+        document.getElementById('emailNotif').checked = user.settings?.notifications?.email !== false;
+        document.getElementById('soundNotif').checked = user.settings?.notifications?.sound !== false;
+        document.getElementById('profileVisible').checked = user.settings?.privacy?.profileVisible !== false;
+        document.getElementById('searchVisible').checked = user.settings?.privacy?.searchVisible !== false;
+      } catch (error) {
+        console.error('Error loading settings:', error);
+      }
+    }
+
+    async function updateProfile() {
+      try {
+        const bio = document.getElementById('bioInput').value;
+        await usersAPI.updateProfile({ bio });
+        toast.success('Profile updated!');
+      } catch (error) {
+        toast.error('Failed to update profile');
+      }
+    }
+
+    async function updateSettings() {
+      try {
+        const settings = {
+          theme: document.getElementById('themeSelect').value,
+          fontSize: document.getElementById('fontSizeSelect').value,
+          notifications: {
+            push: document.getElementById('pushNotif').checked,
+            email: document.getElementById('emailNotif').checked,
+            sound: document.getElementById('soundNotif').checked
+          },
+          privacy: {
+            profileVisible: document.getElementById('profileVisible').checked,
+            searchVisible: document.getElementById('searchVisible').checked
+          }
+        };
+
+        await usersAPI.updateSettings(settings);
+
+        // Apply theme
+        document.body.className = settings.theme === 'light' ? 'light-theme' : 'dark-theme';
+
+        toast.success('Settings updated!');
+      } catch (error) {
+        toast.error('Failed to update settings');
+      }
+    }
+
+    function deleteAccount() {
+      modal.confirm(
+        'Delete Account?',
+        'Are you sure you want to delete your account? This action cannot be undone.',
+        () => {
+          toast.error('Account deletion not yet implemented');
+        }
+      );
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>

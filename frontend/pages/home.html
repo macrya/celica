@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    body { margin: 0; padding: 0; }
+
+    .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 15, 30, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-size: 1.5rem; font-weight: 800; }
+
+    .top-bar-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .notification-bell {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.5rem;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--secondary-pink);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Content */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      width: 100%;
+    }
+
+    .feed-column { flex: 1; }
+
+    .sidebar { position: sticky; top: 100px; height: fit-content; }
+
+    /* Welcome Banner */
+    .welcome-banner {
+      background: var(--gradient-purple);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .quick-action-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+    }
+
+    .quick-action-btn:hover {
+      background: var(--primary-purple);
+      border-color: var(--primary-purple);
+    }
+
+    /* Feed Navigation */
+    .feed-nav {
+      display: flex;
+      gap: 2rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .feed-nav-tab {
+      padding: 1rem 0;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--gray-400);
+      border-bottom: 3px solid transparent;
+      transition: var(--transition-fast);
+    }
+
+    .feed-nav-tab.active {
+      color: var(--primary-purple);
+      border-bottom-color: var(--primary-purple);
+    }
+
+    /* Post Card */
+    .post-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: var(--transition-base);
+    }
+
+    .post-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-purple);
+      box-shadow: 0 0 20px rgba(108, 99, 255, 0.2);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .post-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--gradient-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .post-meta {
+      flex: 1;
+    }
+
+    .post-author {
+      font-weight: 600;
+      color: white;
+    }
+
+    .post-timestamp {
+      font-size: 0.875rem;
+      color: var(--gray-400);
+    }
+
+    .post-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-content {
+      color: var(--gray-300);
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .poll-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .poll-option {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .poll-option:hover {
+      border-color: var(--primary-purple);
+    }
+
+    .poll-option-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      background: rgba(108, 99, 255, 0.2);
+      transition: width 0.5s ease;
+    }
+
+    .poll-option-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .post-action {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gray-400);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: var(--transition-fast);
+    }
+
+    .post-action:hover {
+      color: var(--primary-purple);
+    }
+
+    /* Sidebar */
+    .sidebar-section {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+    }
+
+    .sidebar-title {
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: white;
+    }
+
+    .trending-item {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .trending-item:last-child {
+      border-bottom: none;
+    }
+
+    .trending-item:hover {
+      color: var(--primary-purple);
+    }
+
+    .zone-item {
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: var(--transition-fast);
+    }
+
+    .zone-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .zone-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 15, 30, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.75rem;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--gray-400);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .bottom-nav-item.active {
+      color: var(--primary-purple);
+    }
+
+    .bottom-nav-icon {
+      font-size: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top-bar {
+        padding: 1rem;
+      }
+      .main-content {
+        padding: 1rem;
+        padding-bottom: 5rem;
+      }
+      .bottom-nav {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="logo gradient-text">SpeakUp</div>
+      <div class="top-bar-actions">
+        <button class="btn-icon">🔍</button>
+        <div class="notification-bell">
+          🔔
+          <span class="notification-badge">3</span>
+        </div>
+        <button class="btn-icon" onclick="window.location.href='profile.html'">👤</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Feed Column -->
+      <div class="feed-column">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <h2>Welcome back, <span id="username">User</span>! 👋</h2>
+          <p style="margin-top: 0.5rem; opacity: 0.9;">Here's what's happening in your communities</p>
+          <div style="margin-top: 1rem; font-size: 1.125rem;">
+            🔥 <strong id="todayPosts">12</strong> new posts today
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="quick-action-btn" onclick="window.location.href='create_poll.html'">
+            ✏️ Create Mada
+          </button>
+          <button class="quick-action-btn" onclick="window.location.href='explore.html'">
+            🔍 Explore
+          </button>
+          <button class="quick-action-btn" onclick="window.location.href='explore.html'">
+            🌐 Browse Zones
+          </button>
+          <button class="quick-action-btn" onclick="window.location.href='daily-competition.html'">
+            🏆 Daily Competition
+          </button>
+        </div>
+
+        <!-- Feed Navigation -->
+        <div class="feed-nav">
+          <div class="feed-nav-tab active" data-tab="for-you">For You</div>
+          <div class="feed-nav-tab" data-tab="following">Following</div>
+          <div class="feed-nav-tab" data-tab="trending">Trending</div>
+        </div>
+
+        <!-- Feed -->
+        <div id="feed">
+          <!-- Posts will be loaded here -->
+          <div class="skeleton-loader" id="feedSkeleton">
+            <div class="post-card skeleton"></div>
+            <div class="post-card skeleton"></div>
+            <div class="post-card skeleton"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Trending Now -->
+        <div class="sidebar-section">
+          <div class="sidebar-title">🔥 Trending Now</div>
+          <div class="trending-item">
+            <strong>#UniversityFunding</strong>
+            <p style="font-size: 0.875rem; color: var(--gray-400);">2.3K posts</p>
+          </div>
+          <div class="trending-item">
+            <strong>#TechCareers</strong>
+            <p style="font-size: 0.875rem; color: var(--gray-400);">1.8K posts</p>
+          </div>
+          <div class="trending-item">
+            <strong>#DatingIn2024</strong>
+            <p style="font-size: 0.875rem; color: var(--gray-400);">1.5K posts</p>
+          </div>
+        </div>
+
+        <!-- Your Communities -->
+        <div class="sidebar-section">
+          <div class="sidebar-title">Your Communities</div>
+          <div id="userZones"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <div class="bottom-nav">
+      <div class="bottom-nav-item active">
+        <div class="bottom-nav-icon">🏠</div>
+        <span>Home</span>
+      </div>
+      <div class="bottom-nav-item" onclick="window.location.href='explore.html'">
+        <div class="bottom-nav-icon">🔍</div>
+        <span>Explore</span>
+      </div>
+      <div class="bottom-nav-item" onclick="window.location.href='daily-competition.html'">
+        <div class="bottom-nav-icon">🏆</div>
+        <span>Compete</span>
+      </div>
+      <div class="bottom-nav-item" onclick="window.location.href='create_poll.html'">
+        <div class="bottom-nav-icon">✏️</div>
+        <span>Create</span>
+      </div>
+      <div class="bottom-nav-item" onclick="window.location.href='profile.html'">
+        <div class="bottom-nav-icon">👤</div>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    // Protect route
+    protectRoute();
+
+    // Get current user
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      document.getElementById('username').textContent = currentUser.username;
+    }
+
+    // Load feed
+    async function loadFeed() {
+      try {
+        const data = await postsAPI.getFeed();
+        const feed = document.getElementById('feed');
+        const skeleton = document.getElementById('feedSkeleton');
+
+        if (skeleton) skeleton.remove();
+
+        if (data.posts && data.posts.length > 0) {
+          feed.innerHTML = data.posts.map(post => createPostCard(post)).join('');
+        } else {
+          feed.innerHTML = `
+            <div class="glass-card text-center" style="padding: 3rem;">
+              <h3>No posts yet</h3>
+              <p style="color: var(--gray-400); margin-top: 1rem;">
+                Be the first to create a post!
+              </p>
+              <button class="btn btn-primary mt-3" onclick="window.location.href='create_poll.html'">
+                Create Post
+              </button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading feed:', error);
+        toast.error('Failed to load feed');
+      }
+    }
+
+    function createPostCard(post) {
+      const isPoll = post.type === 'poll';
+
+      return `
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-avatar">${post.author?.username?.[0]?.toUpperCase() || '?'}</div>
+            <div class="post-meta">
+              <div class="post-author">
+                ${post.author?.username || 'Anonymous'}
+                ${post.author?.isVerified ? '✓' : ''}
+              </div>
+              <div class="post-timestamp">
+                ${formatDate(post.createdAt)} •
+                <span class="badge badge-primary">${post.zone?.name || 'General'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="post-title">${post.title}</div>
+          <div class="post-content">${truncate(post.content, 200)}</div>
+
+          ${isPoll ? createPollOptions(post) : ''}
+
+          <div class="post-actions">
+            <div class="post-action" onclick="likePost('${post._id}')">
+              ❤️ ${formatNumber(post.stats?.likesCount || 0)}
+            </div>
+            <div class="post-action">
+              💬 ${formatNumber(post.stats?.commentsCount || 0)}
+            </div>
+            <div class="post-action">
+              📤 ${formatNumber(post.stats?.sharesCount || 0)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createPollOptions(post) {
+      if (!post.pollOptions || post.pollOptions.length === 0) return '';
+
+      const totalVotes = post.stats?.totalVotes || 0;
+
+      return `
+        <div class="poll-options">
+          ${post.pollOptions.map((option, index) => {
+            const percentage = totalVotes > 0 ? (option.voteCount / totalVotes * 100).toFixed(1) : 0;
+            return `
+              <div class="poll-option" onclick="voteOnPoll('${post._id}', ${index})">
+                <div class="poll-option-bar" style="width: ${percentage}%"></div>
+                <div class="poll-option-content">
+                  <span>${option.text}</span>
+                  <span><strong>${percentage}%</strong> (${option.voteCount})</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function likePost(postId) {
+      try {
+        await postsAPI.likePost(postId);
+        loadFeed();
+      } catch (error) {
+        toast.error('Failed to like post');
+      }
+    }
+
+    async function voteOnPoll(postId, optionIndex) {
+      try {
+        await postsAPI.voteOnPoll(postId, optionIndex);
+        toast.success('Vote recorded!');
+        loadFeed();
+      } catch (error) {
+        toast.error(error.message || 'Failed to vote');
+      }
+    }
+
+    // Feed tabs
+    document.querySelectorAll('.feed-nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.feed-nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        loadFeed();
+      });
+    });
+
+    // Load initial data
+    loadFeed();
+  </script>
+</body>
+</html>

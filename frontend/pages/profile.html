@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .profile-header {
+      background: var(--gradient-purple);
+      padding: 3rem 2rem 8rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .profile-avatar-container {
+      position: relative;
+      margin: -4rem auto 2rem;
+      width: 140px;
+      height: 140px;
+    }
+
+    .profile-avatar {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid var(--dark-bg-start);
+      background: var(--gradient-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin: 2rem 0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-purple);
+    }
+
+    .profile-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      margin: 2rem 0;
+    }
+
+    .profile-tab {
+      padding: 1rem 0;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--gray-400);
+      border-bottom: 3px solid transparent;
+    }
+
+    .profile-tab.active {
+      color: var(--primary-purple);
+      border-bottom-color: var(--primary-purple);
+    }
+  </style>
+</head>
+<body>
+  <div style="padding-bottom: 2rem;">
+    <div class="profile-header">
+      <a href="home.html" style="position: absolute; top: 1rem; left: 1rem; color: white;">← Back</a>
+      <a href="settings.html" style="position: absolute; top: 1rem; right: 1rem; color: white;">⚙️</a>
+    </div>
+
+    <div class="container" style="max-width: 900px;">
+      <div class="profile-avatar-container">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+      </div>
+
+      <h1 class="text-center gradient-text" id="profileUsername">Username</h1>
+      <p class="text-center" style="color: var(--gray-400); margin-top: 0.5rem;" id="profileBio">Bio goes here</p>
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-number" id="postsCount">0</div>
+          <div style="color: var(--gray-400);">Posts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="followersCount">0</div>
+          <div style="color: var(--gray-400);">Followers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="followingCount">0</div>
+          <div style="color: var(--gray-400);">Following</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="zonesCount">0</div>
+          <div style="color: var(--gray-400);">Zones</div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button class="btn btn-primary" onclick="window.location.href='settings.html'">Edit Profile</button>
+        <button class="btn btn-secondary" onclick="logout()" style="margin-left: 1rem;">Logout</button>
+      </div>
+
+      <div class="profile-tabs">
+        <div class="profile-tab active">My Madas</div>
+        <div class="profile-tab">Comments</div>
+        <div class="profile-tab">Saved</div>
+        <div class="profile-tab">Liked</div>
+      </div>
+
+      <div id="profileContent">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    async function loadProfile() {
+      try {
+        const user = getCurrentUser();
+        if (!user) return;
+
+        document.getElementById('profileUsername').textContent = user.username;
+        document.getElementById('profileAvatar').textContent = user.username[0].toUpperCase();
+
+        const data = await usersAPI.getProfile(user.id);
+        const profile = data.user;
+
+        document.getElementById('profileBio').textContent = profile.bio || 'No bio yet';
+        document.getElementById('postsCount').textContent = profile.stats?.postsCount || 0;
+        document.getElementById('followersCount').textContent = profile.followers?.length || 0;
+        document.getElementById('followingCount').textContent = profile.following?.length || 0;
+        document.getElementById('zonesCount').textContent = profile.zones?.length || 0;
+
+        loadUserPosts(user.id);
+      } catch (error) {
+        console.error('Error loading profile:', error);
+      }
+    }
+
+    async function loadUserPosts(userId) {
+      try {
+        const data = await usersAPI.getUserPosts(userId);
+        const content = document.getElementById('profileContent');
+
+        if (data.posts && data.posts.length > 0) {
+          content.innerHTML = data.posts.map(post => `
+            <div class="glass-card" style="margin-bottom: 1rem; padding: 1.5rem;">
+              <h3>${post.title}</h3>
+              <p style="color: var(--gray-400); margin-top: 0.5rem;">${truncate(post.content, 150)}</p>
+              <div style="margin-top: 1rem; display: flex; gap: 1rem; color: var(--gray-500); font-size: 0.875rem;">
+                <span>❤️ ${post.stats?.likesCount || 0}</span>
+                <span>💬 ${post.stats?.commentsCount || 0}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          content.innerHTML = `
+            <div class="glass-card text-center" style="padding: 3rem;">
+              <h3>No posts yet</h3>
+              <button class="btn btn-primary mt-3" onclick="window.location.href='create_poll.html'">
+                Create Your First Post
+              </button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading posts:', error);
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

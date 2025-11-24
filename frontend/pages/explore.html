@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="container" style="padding: 2rem;">
+    <div style="margin-bottom: 2rem;">
+      <a href="home.html" style="color: var(--gray-400);">← Back to Home</a>
+    </div>
+
+    <div class="text-center" style="margin-bottom: 3rem;">
+      <h1 class="gradient-text">Explore</h1>
+      <p style="color: var(--gray-400); margin-top: 1rem;">Discover zones and trending topics</p>
+
+      <div style="max-width: 600px; margin: 2rem auto;">
+        <input type="text" class="form-input" placeholder="🔍 Search zones..." id="searchInput">
+      </div>
+    </div>
+
+    <h2 class="mb-3">Featured Zones</h2>
+    <div id="featuredZones" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;"></div>
+
+    <h2 class="mb-3">All Zones</h2>
+    <div id="allZones" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;"></div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    async function loadZones() {
+      try {
+        const data = await zonesAPI.getAllZones();
+        const featured = data.zones.filter(z => z.isFeatured);
+        const all = data.zones;
+
+        document.getElementById('featuredZones').innerHTML = featured.map(createZoneCard).join('');
+        document.getElementById('allZones').innerHTML = all.map(createZoneCard).join('');
+      } catch (error) {
+        toast.error('Failed to load zones');
+      }
+    }
+
+    function createZoneCard(zone) {
+      return `
+        <div class="glass-card" style="padding: 1.5rem; cursor: pointer;" onclick="window.location.href='zone.html?id=${zone._id}'">
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: ${zone.color || 'var(--primary-purple)'}; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+              ${zone.icon || '📦'}
+            </div>
+            <div>
+              <h3>${zone.name}</h3>
+              ${zone.isFeatured ? '<span class="badge badge-primary">Featured</span>' : ''}
+            </div>
+          </div>
+          <p style="color: var(--gray-400); margin-bottom: 1rem;">${truncate(zone.description, 100)}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--gray-500); font-size: 0.875rem;">
+              👥 ${formatNumber(zone.stats?.membersCount || 0)} members
+            </span>
+            <button class="btn btn-primary" onclick="event.stopPropagation(); joinZone('${zone._id}')">Join</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function joinZone(zoneId) {
+      try {
+        await zonesAPI.joinZone(zoneId);
+        toast.success('Joined zone!');
+        loadZones();
+      } catch (error) {
+        toast.error(error.message || 'Failed to join zone');
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', debounce(async (e) => {
+      try {
+        const data = await zonesAPI.getAllZones({ search: e.target.value });
+        document.getElementById('allZones').innerHTML = data.zones.map(createZoneCard).join('');
+      } catch (error) {
+        console.error('Search error:', error);
+      }
+    }, 300));
+
+    loadZones();
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Competition - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .competition-header {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: var(--gradient-purple);
+      border-radius: var(--radius-lg);
+      margin-bottom: 3rem;
+    }
+
+    .countdown {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 1rem;
+    }
+
+    .rank-1 { border: 3px solid gold; box-shadow: 0 0 30px rgba(255, 215, 0, 0.5); }
+    .rank-2 { border: 3px solid silver; }
+    .rank-3 { border: 3px solid #CD7F32; }
+  </style>
+</head>
+<body>
+  <div class="container" style="padding: 2rem;">
+    <div style="margin-bottom: 2rem;">
+      <a href="home.html" style="color: var(--gray-400);">← Back to Home</a>
+    </div>
+
+    <div class="competition-header">
+      <h1 style="font-size: 3rem;">🏆</h1>
+      <h2>Which Poll Will Win Today?</h2>
+      <p style="margin-top: 1rem; opacity: 0.9;">Polls compete for visibility based on engagement</p>
+      <div class="countdown" id="countdown">Resets in: --:--:--</div>
+    </div>
+
+    <h2 class="mb-3">Today's Leaderboard</h2>
+    <div id="leaderboard"></div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    async function loadCompetition() {
+      try {
+        const data = await pollsAPI.getDailyCompetition();
+
+        const leaderboard = document.getElementById('leaderboard');
+        leaderboard.innerHTML = data.polls.map((poll, index) => `
+          <div class="glass-card rank-${index + 1}" style="padding: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.5rem;">
+            <div style="font-size: 2rem; font-weight: 700; ${index === 0 ? 'color: gold;' : index === 1 ? 'color: silver;' : index === 2 ? 'color: #CD7F32;' : ''}">
+              ${index + 1}
+            </div>
+            <div style="flex: 1;">
+              <h3>${poll.title}</h3>
+              <p style="color: var(--gray-400); margin-top: 0.5rem;">${truncate(poll.content, 100)}</p>
+              <div style="margin-top: 1rem;">
+                <span class="badge badge-primary">${poll.zone?.name}</span>
+                <span style="margin-left: 1rem; color: var(--gray-500);">
+                  🔥 ${poll.stats?.interactionScore?.toFixed(0) || 0} points
+                </span>
+              </div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 1.5rem; font-weight: 700;">${poll.stats?.totalVotes || 0}</div>
+              <div style="color: var(--gray-500); font-size: 0.875rem;">votes</div>
+            </div>
+          </div>
+        `).join('');
+
+        updateCountdown(data.resetTime);
+      } catch (error) {
+        toast.error('Failed to load competition');
+      }
+    }
+
+    function updateCountdown(resetTime) {
+      const countdown = document.getElementById('countdown');
+      const target = new Date(resetTime).getTime();
+
+      setInterval(() => {
+        const now = new Date().getTime();
+        const distance = target - now;
+
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        countdown.textContent = `Resets in: ${hours}h ${minutes}m ${seconds}s`;
+
+        if (distance < 0) {
+          loadCompetition();
+        }
+      }, 1000);
+    }
+
+    loadCompetition();
+  </script>
+</body>
+</html>

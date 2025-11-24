@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Post - SpeakUp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="container" style="max-width: 800px; padding: 2rem;">
+    <div style="margin-bottom: 2rem;">
+      <a href="home.html" style="color: var(--gray-400);">← Back to Home</a>
+    </div>
+
+    <h1 class="gradient-text">Create Your Mada</h1>
+    <p style="color: var(--gray-400); margin-bottom: 3rem;">Share your thoughts or start a poll</p>
+
+    <form id="createForm" class="glass-card">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" name="type" id="postType" required>
+          <option value="discussion">Discussion</option>
+          <option value="poll">Poll</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Zone</label>
+        <select class="form-select" name="zone" id="zoneSelect" required>
+          <option value="">Select a zone</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-input" name="title" placeholder="What's on your mind?" required maxlength="120" id="titleInput">
+        <span class="char-counter" id="titleCounter">0 / 120</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <textarea class="form-textarea" name="content" placeholder="Tell us more..." required maxlength="500" id="contentInput"></textarea>
+        <span class="char-counter" id="contentCounter">0 / 500</span>
+      </div>
+
+      <div id="pollOptionsContainer" style="display: none;">
+        <div class="form-group">
+          <label class="form-label">Poll Options</label>
+          <div id="pollOptions">
+            <input type="text" class="form-input" placeholder="Option 1" style="margin-bottom: 0.5rem;">
+            <input type="text" class="form-input" placeholder="Option 2" style="margin-bottom: 0.5rem;">
+          </div>
+          <button type="button" class="btn btn-ghost" style="margin-top: 0.5rem;" onclick="addPollOption()">+ Add Option</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Post Mada</button>
+    </form>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    protectRoute();
+
+    // Load zones
+    async function loadZones() {
+      try {
+        const data = await zonesAPI.getAllZones();
+        const select = document.getElementById('zoneSelect');
+        select.innerHTML = '<option value="">Select a zone</option>' +
+          data.zones.map(zone => `<option value="${zone._id}">${zone.name}</option>`).join('');
+      } catch (error) {
+        toast.error('Failed to load zones');
+      }
+    }
+
+    // Character counters
+    document.getElementById('titleInput').addEventListener('input', (e) => {
+      document.getElementById('titleCounter').textContent = `${e.target.value.length} / 120`;
+    });
+
+    document.getElementById('contentInput').addEventListener('input', (e) => {
+      document.getElementById('contentCounter').textContent = `${e.target.value.length} / 500`;
+    });
+
+    // Toggle poll options
+    document.getElementById('postType').addEventListener('change', (e) => {
+      document.getElementById('pollOptionsContainer').style.display =
+        e.target.value === 'poll' ? 'block' : 'none';
+    });
+
+    function addPollOption() {
+      const container = document.getElementById('pollOptions');
+      const count = container.children.length + 1;
+      if (count <= 6) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'form-input';
+        input.placeholder = `Option ${count}`;
+        input.style.marginBottom = '0.5rem';
+        container.appendChild(input);
+      } else {
+        toast.info('Maximum 6 options allowed');
+      }
+    }
+
+    // Submit form
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const postData = {
+        type: formData.get('type'),
+        zone: formData.get('zone'),
+        title: formData.get('title'),
+        content: formData.get('content')
+      };
+
+      if (postData.type === 'poll') {
+        const options = Array.from(document.getElementById('pollOptions').children)
+          .map(input => input.value.trim())
+          .filter(text => text);
+
+        if (options.length < 2) {
+          toast.error('Poll must have at least 2 options');
+          return;
+        }
+
+        postData.pollOptions = options.map(text => ({ text }));
+        postData.pollSettings = {
+          multipleVotes: false,
+          showResultsImmediately: true,
+          allowComments: true
+        };
+      }
+
+      loading.show();
+      try {
+        await postsAPI.createPost(postData);
+        toast.success('Post created successfully!');
+        setTimeout(() => window.location.href = 'home.html', 1000);
+      } catch (error) {
+        toast.error(error.message || 'Failed to create post');
+      } finally {
+        loading.hide();
+      }
+    });
+
+    loadZones();
+  </script>
+</body>
+</html>
